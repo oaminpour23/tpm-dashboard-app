@@ -9,6 +9,7 @@ import { Health } from './Health';
 import { Home } from './Home';
 import { Risks } from './Risks';
 import { Roadmap } from './Roadmap';
+import { OptionalTabPage } from './OptionalTab';
 import { tabsFor } from './tabs';
 
 const payload = samplePayload(new Date('2026-12-08T18:00:00Z'));
@@ -97,5 +98,39 @@ describe('empty sheets', () => {
     }
     expect(render(<Roadmap payload={empty} program={PROGRAM} />)).toContain('No rows in this sheet yet.');
     expect(text(render(<Header program={PROGRAM} payload={empty} refreshing={false} onRefresh={() => {}} />))).toContain('Project Lighthouse');
+  });
+});
+
+describe('optional tabs', () => {
+  const [vendors, cutover] = PROGRAM.tabs.optional;
+  it('table: shows the chosen columns in order, pills, and shades flagged rows', () => {
+    const html = render(<OptionalTabPage payload={payload} tab={vendors} />);
+    const headers = [...html.matchAll(/<th[^>]*>(?:<button[^>]*>)?([^<]+)/g)].map((m) => m[1]);
+    expect(headers).toEqual(['Vendor', 'Owner', 'What they provide', 'Renewal', 'Status']);
+    expect(html).toMatch(/Example Payments Co\.[\s\S]*?pill tone-warn[^>]*>At risk/);
+    expect((html.match(/<tr class="top"/g) ?? []).length).toBe(1);
+    expect(html).toContain(vendors.intro);
+  });
+  it('summary: one count card per stage in order, including zero, then the table', () => {
+    const html = render(<OptionalTabPage payload={payload} tab={cutover} />);
+    const cards = [...html.matchAll(/<p class="label">([^<]+)<\/p><div class="big">(\d+)<\/div>/g)].map((m) => [m[1], m[2]]);
+    expect(cards).toEqual([['Not started', '1'], ['In progress', '2'], ['Done', '2']]);
+    const zero = render(<OptionalTabPage payload={payload} tab={{ ...cutover, order: ['Paused', ...cutover.order!] }} />);
+    expect(zero).toContain('<p class="label">Paused</p><div class="big">0</div>');
+    expect(html).toContain('<td class="num">2,400</td>');
+  });
+  it('summary: values missing from order still get a card, after the ordered ones', () => {
+    const html = render(<OptionalTabPage payload={payload} tab={{ ...cutover, order: ['Done'] }} />);
+    const labels = [...html.matchAll(/<p class="label">([^<]+)<\/p><div class="big">/g)].map((m) => m[1]);
+    expect(labels).toEqual(['Done', 'In progress', 'Not started']);
+  });
+  it('trend: draws one line per series', () => {
+    const html = render(<OptionalTabPage payload={payload} tab={{ id: 'growth', label: 'Growth', layout: 'trend', dataset: 'metric_monthly',
+      series: [{ key: 'value', label: 'Customers moved' }, { key: 'target', label: 'Goal' }] }} />);
+    expect(html).toContain('aria-label="Growth: Customers moved, Goal by month, Mar to Oct"');
+  });
+  it('shows an empty state when the dataset has no rows', () => {
+    expect(render(<OptionalTabPage payload={empty} tab={vendors} />)).toContain('No rows in this sheet yet.');
+    expect(render(<OptionalTabPage payload={empty} tab={cutover} />)).toContain('No rows in this sheet yet.');
   });
 });

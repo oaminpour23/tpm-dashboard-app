@@ -6,6 +6,7 @@ import { PROGRAM, type StandardTab } from './config/program';
 import { useSheets } from './data/useSheets';
 import { Health } from './pages/Health';
 import { Home } from './pages/Home';
+import { OptionalTabPage } from './pages/OptionalTab';
 import type { PageProps } from './pages/props';
 import { Risks } from './pages/Risks';
 import { Roadmap } from './pages/Roadmap';
@@ -25,7 +26,9 @@ export default function App() {
           <Routes>
             {tabsFor(program).map((t) => {
               const Page = STANDARD_PAGES[t.id as StandardTab];
-              return Page && <Route key={t.path} path={t.path} element={<Page payload={payload} program={program} />} />;
+              const optional = program.tabs.optional.find((o) => o.id === t.id);
+              const element = Page ? <Page payload={payload} program={program} /> : optional && <OptionalTabPage payload={payload} tab={optional} />;
+              return <Route key={t.path} path={t.path} element={element} />;
             })}
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
