@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <title>Program Dashboard</title>
+    <script data-reload-guard>
+      // After a new deploy, a page loaded just before it can ask for a script file that no
+      // longer exists. Reload once to pick up the new version; at most once per 30 seconds.
+      window.addEventListener('error', function (e) {
+        var t = e.target;
+        if (!t || t.tagName !== 'SCRIPT' || t.type !== 'module') return;
+        try {
+          var last = Number(sessionStorage.getItem('tpm-dashboard-reload-at')) || 0;
+          if (Date.now() - last < 30000) return;
+          sessionStorage.setItem('tpm-dashboard-reload-at', String(Date.now()));
+        } catch (_) { return; }
+        location.reload();
+      }, true);
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
