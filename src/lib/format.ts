@@ -20,3 +20,18 @@ export function changePhrase(v: number): string | null {
   if (v === 0) return 'unchanged';
   return `${v > 0 ? 'up' : 'down'} ${fmt(Math.abs(v))} points`;
 }
+
+/** A value with its unit: "55%", "52 min", "3.1"; a dash when unknown. */
+export function withUnit(v: number, unit: string): string {
+  if (Number.isNaN(v)) return '—';
+  if (!unit) return fmt(v);
+  return unit === '%' ? `${fmt(v)}%` : `${fmt(v)} ${unit}`;
+}
+
+/** "up 17 points" for %, "down 4 min" for other units; null when unknown. */
+export function changeWithUnit(v: number, unit: string): string | null {
+  if (Number.isNaN(v)) return null;
+  if (v === 0) return 'unchanged';
+  const size = unit === '%' ? `${fmt(Math.abs(v))} points` : unit ? `${fmt(Math.abs(v))} ${unit}` : fmt(Math.abs(v));
+  return `${v > 0 ? 'up' : 'down'} ${size}`;
+}

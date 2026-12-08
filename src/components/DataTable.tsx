@@ -47,7 +47,7 @@ export function DataTable<T extends object>({ rows, columns, highlight, rowKey }
           </tr>
         </thead>
         <tbody>
-          {rows.length === 0 && <tr><td colSpan={columns.length} className="tone-muted">No rows yet.</td></tr>}
+          {rows.length === 0 && <tr><td colSpan={columns.length} className="tone-muted">No rows in this sheet yet.</td></tr>}
           {shown.map((r) => (
             <tr key={rowKey(r)} className={highlight?.(r) ? 'top' : undefined}>
               {columns.map((c) => (
