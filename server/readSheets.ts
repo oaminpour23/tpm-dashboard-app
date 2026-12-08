@@ -1,5 +1,6 @@
 // Reads every dataset from the source spreadsheets listed in program.json: one batchGet request per spreadsheet.
-import { SOURCES, type DatasetId, type Source } from '../src/config/program.js';
+import { SAMPLE_ID, SOURCES, type DatasetId, type Source } from '../src/config/program.js';
+import { sampleDatasets } from '../src/data/sample.js';
 import { parseValues, type Row } from '../src/lib/rows.js';
 import type { SheetsPayload } from '../src/data/types.js';
 
@@ -23,6 +24,8 @@ export const normalizeKey = (raw: string): string => raw.replace(/\\n/g, '\n');
 interface Deps { getToken: () => Promise<string>; fetch: typeof fetch; now?: () => Date; sources?: Source[] }
 
 export async function readSheets({ getToken, fetch, now = () => new Date(), sources = SOURCES }: Deps): Promise<SheetsPayload> {
+  // The template (and a fresh copy) uses SAMPLE for every sheet: serve the sample data, no Google sign-in.
+  if (sources.every((s) => s.spreadsheetId === SAMPLE_ID)) return { fetchedAt: now().toISOString(), datasets: sampleDatasets() };
   const token = await getToken();
   const parts = await Promise.all(sources.map(async (source) => {
     const entries = Object.entries(source.tabs) as [DatasetId, string][];

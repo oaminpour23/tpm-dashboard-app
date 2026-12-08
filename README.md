@@ -1,0 +1,67 @@
+# Omid's TPM Dashboard App
+
+A live program dashboard for technical programs, set up by one file. Each program gets its own copy of this template, its own Google Sheets, and its own free Vercel site. The sheets are the source of truth: change a cell, press **Refresh data**, and the dashboard follows.
+
+The sample program in this repo, **Project Lighthouse (sample)**, is fictional. Its data lives in `sample/data.json`, so the app runs with no Google account at all.
+
+## What every dashboard shows
+
+| Tab | What it shows | Sheet it reads |
+|---|---|---|
+| Program Home | The headline metric against its target, overall status, workstreams, source sheets, program documents | `metric_monthly`, `workstreams`, `health_items` |
+| Health | The headline trend, and each health item rated Healthy, Watch, Action needed or No data | `metric_monthly`, `health_items` |
+| Roadmap | Milestones with dates, owners and status | `milestones` |
+| Risks | The risk register, top three shaded | `risks` |
+
+Programs can add **optional tabs** in three layouts: a sortable `table`, a `summary` (count cards by stage or status, then the table), or a `trend` chart.
+
+## The one settings file: `program.json`
+
+| Section | What it holds |
+|---|---|
+| `program` | Name, one-line purpose, `data` (`"real"` or `"simulated"`, shown as a badge), document links |
+| `theme` | Ten colors (`#RRGGBB`): accent, accentDark, text, muted, line, panel, background, ok, warn, bad. A test fails any pair below WCAG 4.5:1 contrast. |
+| `sources` | Each spreadsheet: a label, its ID, and which tab holds which dataset. Use `"SAMPLE"` for every ID to serve `sample/data.json`. |
+| `headline` | The program's one metric: label, unit, whether higher or lower is better, an optional note |
+| `tabs` | Optional renames for the standard tabs, and the optional tabs |
+
+A mistake in `program.json` stops the build and the tests with every problem listed by field.
+
+### Standard sheet layouts (row 1 is the column names)
+
+| Dataset | Columns |
+|---|---|
+| `metric_monthly` | month, value, target |
+| `workstreams` | workstream, owner, status, pct_complete |
+| `health_items` | item, owner, value, unit, target, direction (`higher` or `lower`), amber_band |
+| `milestones` | milestone, date, owner, status |
+| `risks` | rank, risk, likelihood, impact, mitigation, owner, status, top3 (`yes` or `no`) |
+
+Status rule for health items: at or better than target is **Healthy**, within the amber band is **Watch**, beyond it is **Action needed**, and a blank value is **No data** (never zero). The program's overall status is the worst of these. Targets and bands live in the sheet, so changing one needs no redeploy.
+
+## Run it locally
+
+```bash
+npm install
+npm run dev
+```
+
+Checks: `npm test`, `npm run typecheck`, `npm run lint`, `npm run build`.
+
+## Connect real sheets
+
+1. Share each Google Sheet (Viewer) with your Google service account's email.
+2. Put the sheet IDs and tab names in `program.json` `sources`.
+3. For local runs, copy `.env.example` to `.env.local` and fill in `GOOGLE_SERVICE_ACCOUNT_EMAIL` and `GOOGLE_PRIVATE_KEY`. For Vercel, add the same two names under Project Settings → Environment Variables.
+
+The key is read only by the server function (`api/sheets.ts`). It never reaches the browser, the repo, or the logs.
+
+## How it works
+
+- `api/sheets.ts` (a Vercel function) signs in as the service account and reads every source with one request per spreadsheet.
+- The browser calls `/api/sheets` on load and on **Refresh data**. A failed refresh keeps the last good data on screen with the error beside it.
+- Built with Vite, React and TypeScript; charts by Recharts; tests by Vitest. Runs on Vercel's free tier.
+
+## License
+
+MIT

@@ -1,6 +1,7 @@
 // Vercel function: GET /api/sheets → every dataset from the private source sheets in program.json.
 // The service account key comes only from environment variables; it is never logged or returned.
 import { JWT } from 'google-auth-library';
+import { SAMPLE_ID, SOURCES, type Source } from '../src/config/program.js';
 import { normalizeKey, readSheets, SheetReadError, type SheetsError } from '../server/readSheets.js';
 
 /** Google refused the service account sign-in; the message is Google's reason (it never contains the key). */
@@ -11,6 +12,14 @@ const json = (body: unknown, status: number) =>
   Response.json(body, { status, headers: { 'Cache-Control': 'no-store' } });
 
 export async function GET(_request: Request): Promise<Response> {
+  return respond(SOURCES);
+}
+
+/** Reads the given sources (program.json's in production; tests pass their own). */
+export async function respond(sources: Source[]): Promise<Response> {
+  if (sources.every((s) => s.spreadsheetId === SAMPLE_ID)) {
+    return json(await readSheets({ getToken: async () => '', fetch, sources }), 200);
+  }
   const email = process.env.GOOGLE_SERVICE_ACCOUNT_EMAIL;
   const key = process.env.GOOGLE_PRIVATE_KEY;
   if (!email || !key) {
@@ -19,6 +28,7 @@ export async function GET(_request: Request): Promise<Response> {
   const auth = new JWT({ email, key: normalizeKey(key), scopes: [SCOPE] });
   try {
     const payload = await readSheets({
+      sources,
       getToken: async () => {
         try {
           const { token } = await auth.getAccessToken();

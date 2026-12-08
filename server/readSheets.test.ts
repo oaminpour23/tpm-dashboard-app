@@ -1,7 +1,8 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { Source } from '../src/config/program.js';
 import { normalizeKey, readSheets, SheetReadError } from './readSheets.js';
-import { GET } from '../api/sheets.js';
+import { GET, respond } from '../api/sheets.js';
+import { sampleDatasets } from '../src/data/sample.js';
 
 const NOW = new Date('2026-12-08T22:00:00Z');
 const SOURCES: Source[] = [
@@ -60,6 +61,27 @@ describe('readSheets', () => {
   });
 });
 
+describe('sample mode', () => {
+  const SAMPLE_SOURCES: Source[] = [{ label: 'Tracker', spreadsheetId: 'SAMPLE', tabs: { risks: 'risks' } }];
+  it('serves sample/data.json without signing in or calling Google', async () => {
+    const getToken = vi.fn(async () => 'tok');
+    const fetch = vi.fn() as unknown as typeof globalThis.fetch;
+    const payload = await readSheets({ getToken, fetch, now: () => NOW, sources: SAMPLE_SOURCES });
+    expect(payload).toEqual({ fetchedAt: NOW.toISOString(), datasets: sampleDatasets() });
+    expect(getToken).not.toHaveBeenCalled();
+    expect(fetch).not.toHaveBeenCalled();
+  });
+  it('GET answers 200 with the sample when the template has no Google settings', async () => {
+    vi.stubEnv('GOOGLE_SERVICE_ACCOUNT_EMAIL', '');
+    vi.stubEnv('GOOGLE_PRIVATE_KEY', '');
+    const res = await GET(new Request('http://localhost/api/sheets'));
+    expect(res.status).toBe(200);
+    expect(res.headers.get('cache-control')).toBe('no-store');
+    expect(((await res.json()) as { datasets: unknown }).datasets).toEqual(sampleDatasets());
+    vi.unstubAllEnvs();
+  });
+});
+
 describe('normalizeKey', () => {
   it('turns literal \\n text into line breaks', () => {
     const key = normalizeKey('-----BEGIN PRIVATE KEY-----\\nABC\\n-----END PRIVATE KEY-----\\n');
@@ -77,7 +99,7 @@ describe('GET /api/sheets', () => {
   it('answers 500 with no-store when the Google settings are missing', async () => {
     vi.stubEnv('GOOGLE_SERVICE_ACCOUNT_EMAIL', '');
     vi.stubEnv('GOOGLE_PRIVATE_KEY', '');
-    const res = await GET(new Request('http://localhost/api/sheets'));
+    const res = await respond(SOURCES);
     expect(res.status).toBe(500);
     expect(res.headers.get('cache-control')).toBe('no-store');
     expect(await res.json()).toEqual({ error: 'Server is missing its Google settings', sheet: '' });
@@ -87,7 +109,7 @@ describe('GET /api/sheets', () => {
     vi.stubEnv('GOOGLE_SERVICE_ACCOUNT_EMAIL', 'reader@example.iam.gserviceaccount.com');
     vi.stubEnv('GOOGLE_PRIVATE_KEY', 'not-a-real-key-SECRETMARKER');
     const log = vi.spyOn(console, 'error').mockImplementation(() => {});
-    const res = await GET(new Request('http://localhost/api/sheets'));
+    const res = await respond(SOURCES);
     expect(res.status).toBe(502);
     expect(res.headers.get('cache-control')).toBe('no-store');
     expect(await res.json()).toEqual({ error: "Couldn't sign in to Google", sheet: '' });
