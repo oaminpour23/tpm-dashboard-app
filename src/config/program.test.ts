@@ -50,6 +50,10 @@ describe('validateProgram', () => {
     expect(errorsOf((p) => { p.themeDark = { glow: '#FFFFFF' }; })).toContain('themeDark.glow is not a theme color');
     expect(errorsOf((p) => { p.themeDark = 'dark'; })).toContain('themeDark must be an object of theme colors');
   });
+  it('accepts an optional statusNote and checks it is text', () => {
+    expect(errorsOf((p) => { p.program.statusNote = 'Decision needed Monday.'; })).toEqual([]);
+    expect(errorsOf((p) => { p.program.statusNote = ''; })).toContain('program.statusNote must be text when given');
+  });
   it('requires the headline direction to be higher or lower', () => {
     expect(errorsOf((p) => { p.headline.direction = 'up'; })).toContain('headline.direction must be "higher" or "lower"');
   });

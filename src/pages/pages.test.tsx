@@ -33,6 +33,13 @@ describe('tabsFor', () => {
 
 describe('Home', () => {
   const html = render(<Home payload={payload} program={PROGRAM} />);
+  it('explains the overall status with the default line, or the program\'s statusNote', () => {
+    expect(text(html)).toContain('The worst status among the health items.');
+    const p = withProgram((x) => { x.program.statusNote = 'Shift the Q1 target by 4 weeks.'; });
+    const custom = text(render(<Home payload={payload} program={p} />));
+    expect(custom).toContain('Shift the Q1 target by 4 weeks.');
+    expect(custom).not.toContain('The worst status among the health items.');
+  });
   it('shows the headline against its target and the overall status', () => {
     expect(text(html)).toContain('Customers on the new platform');
     expect(text(html)).toContain('55%');

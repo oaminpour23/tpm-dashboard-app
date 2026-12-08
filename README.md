@@ -21,7 +21,7 @@ Programs can add **optional tabs** in three layouts: a sortable `table`, a `summ
 
 | Section | What it holds |
 |---|---|
-| `program` | Name, one-line purpose, `data` (`"real"` or `"simulated"`, shown as a badge), document links, and an optional `badge` (extra header label, e.g. "Interview case") |
+| `program` | Name, one-line purpose, `data` (`"real"` or `"simulated"`, shown as a badge), document links, an optional `badge` (extra header label, e.g. "Interview case"), and an optional `statusNote` (the line under the overall status pill on Home; default "The worst status among the health items."). The data badge links to the source sheet. |
 | `theme` | Ten colors (`#RRGGBB`): accent, accentDark, text, muted, line, panel, background, ok, warn, bad, plus an optional `progress` color for On track / In progress (the accent when not set; useful when the accent is red). A test fails any pair below WCAG 4.5:1 contrast, in light and dark mode. |
 | `themeDark` | Optional. Dark-mode colors for any of the theme keys. Anything left out is generated: grey surfaces (`#121212` page, `#1E1E1E` cards), softer status colors, and the accent and progress colors lightened until they pass 4.5:1. |
 | `sources` | Each spreadsheet: a label, its ID, and which tab holds which dataset. Use `"SAMPLE"` for every ID to serve `sample/data.json`. |

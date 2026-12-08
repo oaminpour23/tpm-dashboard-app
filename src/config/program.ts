@@ -31,7 +31,7 @@ export interface OptionalTab {
   series?: { key: string; label: string }[];
 }
 export interface ProgramConfig {
-  program: { name: string; purpose: string; data: 'real' | 'simulated'; docs: { label: string; url: string }[]; badge?: string };
+  program: { name: string; purpose: string; data: 'real' | 'simulated'; docs: { label: string; url: string }[]; badge?: string; statusNote?: string };
   theme: Theme;
   /** Optional dark-mode colors; any key left out is generated (see darkTheme in lib/contrast). */
   themeDark?: Partial<Theme>;
@@ -73,6 +73,7 @@ export function validateProgram(input: unknown): { ok: true; program: ProgramCon
   need(Array.isArray(p.docs) && p.docs.every((d: unknown) => isObj(d) && isText(d.label) && isText(d.url)),
     'program.docs must be a list of { label, url }');
   need(p.badge === undefined || isText(p.badge), 'program.badge must be text when given');
+  need(p.statusNote === undefined || isText(p.statusNote), 'program.statusNote must be text when given');
 
   const theme = isObj(input.theme) ? input.theme : {};
   for (const k of THEME_KEYS) need(isColor(theme[k]), `theme.${k} must be a #RRGGBB color`);

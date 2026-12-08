@@ -23,7 +23,7 @@ export function Home({ payload, program }: PageProps) {
           <p style={{ margin: 0 }}>{program.program.purpose}</p>
           <p className="label" style={{ marginTop: 16 }}>Overall status</p>
           <StatusPill status={overall} />
-          <p className="note">The worst status among the health items.</p>
+          <p className="note">{program.program.statusNote ?? 'The worst status among the health items.'}</p>
         </div>
       </div>
 
