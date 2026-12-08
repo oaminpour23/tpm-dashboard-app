@@ -20,19 +20,38 @@ export function themeVars(theme: Theme): Record<string, string> {
   };
 }
 
-type Key = keyof Theme | 'white';
+/** color-mix(in srgb, a share, b): a at `share` (0 to 1) over b, as #RRGGBB. */
+export function mix(a: string, b: string, share: number): string {
+  const c = (hex: string, i: number) => parseInt(hex.slice(1 + i * 2, 3 + i * 2), 16);
+  return '#' + [0, 1, 2].map((i) => Math.round(c(a, i) * share + c(b, i) * (1 - share)).toString(16).padStart(2, '0').toUpperCase()).join('');
+}
+
+/** Colors the page draws that are mixed from the theme (see styles.css). */
+const derived = (t: Theme) => ({
+  white: '#FFFFFF',
+  shadedRow: mix(t.accent, t.background, 0.08), // .table tr.top: accent 8% over the page background
+  bannerBackground: mix(t.bad, t.panel, 0.07),  // .banner
+  heroLabel: mix('#FFFFFF', t.accent, 0.88),      // .hero .label/.note: white at 88% over the lighter end of the hero
+});
+type Key = keyof Theme | keyof ReturnType<typeof derived>;
+const NAMES: Partial<Record<Key, string>> = { white: 'white text', shadedRow: 'shaded top rows', bannerBackground: 'the error banner', heroLabel: 'hero label' };
+
 /** [text, background] pairs the page actually draws. */
 export const CONTRAST_PAIRS: [Key, Key][] = [
   ['text', 'background'], ['text', 'panel'], ['muted', 'background'], ['muted', 'panel'],
-  ['accent', 'panel'], ['accent', 'background'], ['ok', 'panel'], ['warn', 'panel'], ['bad', 'panel'],
-  ['white', 'accent'], ['white', 'accentDark'],
+  ['accent', 'panel'], ['accent', 'background'],
+  ['ok', 'panel'], ['warn', 'panel'], ['bad', 'panel'],
+  ['ok', 'background'], ['warn', 'background'], ['bad', 'background'],
+  ['text', 'shadedRow'], ['muted', 'shadedRow'], ['ok', 'shadedRow'], ['warn', 'shadedRow'], ['bad', 'shadedRow'],
+  ['bad', 'bannerBackground'],
+  ['white', 'accent'], ['white', 'accentDark'], ['heroLabel', 'accent'],
 ];
 
 export function contrastProblems(theme: Theme): string[] {
-  const color = (k: Key) => (k === 'white' ? '#FFFFFF' : theme[k]);
-  const name = (k: Key) => (k === 'white' ? 'white text' : `theme.${k}`);
+  const all = { ...theme, ...derived(theme) };
+  const name = (k: Key) => NAMES[k] ?? `theme.${k}`;
   return CONTRAST_PAIRS.flatMap(([fg, bg]) => {
-    const ratio = contrastRatio(color(fg), color(bg));
+    const ratio = contrastRatio(all[fg], all[bg]);
     return ratio >= 4.5 ? [] : [`${name(fg)} on ${name(bg)} is ${ratio.toFixed(1)}:1, needs 4.5:1`];
   });
 }

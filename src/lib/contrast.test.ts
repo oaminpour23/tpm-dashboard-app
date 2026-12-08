@@ -1,12 +1,32 @@
 import { describe, expect, it } from 'vitest';
 import { TEST_PROGRAM as PROGRAM } from '../test/fixture';
-import { CONTRAST_PAIRS, contrastProblems, contrastRatio, themeVars } from './contrast';
+import { CONTRAST_PAIRS, contrastProblems, contrastRatio, mix, themeVars } from './contrast';
 
 describe('contrastRatio', () => {
   it('matches the WCAG formula', () => {
     expect(contrastRatio('#000000', '#FFFFFF')).toBeCloseTo(21, 2);
     expect(contrastRatio('#777777', '#FFFFFF')).toBeCloseTo(4.48, 2);
     expect(contrastRatio('#FFFFFF', '#777777')).toBeCloseTo(4.48, 2);
+  });
+});
+
+describe('the backgrounds the page really draws on', () => {
+  it('checks status colors on the page background, where the tables sit', () => {
+    const problems = contrastProblems({ ...PROGRAM.theme, warn: '#9A6A1A' });
+    expect(contrastRatio('#9A6A1A', PROGRAM.theme.panel)).toBeGreaterThanOrEqual(4.5); // fine on cards…
+    expect(problems).toContain(`theme.warn on theme.background is ${contrastRatio('#9A6A1A', PROGRAM.theme.background).toFixed(1)}:1, needs 4.5:1`);
+  });
+  it('checks text on the shaded top rows and the error banner', () => {
+    const labels = CONTRAST_PAIRS.map(([fg, bg]) => `${fg}/${bg}`);
+    expect(labels).toEqual(expect.arrayContaining(['text/shadedRow', 'muted/shadedRow', 'bad/bannerBackground']));
+  });
+  it('checks the hero card label, which is white at 88% over the accent', () => {
+    expect(CONTRAST_PAIRS.map(([fg, bg]) => `${fg}/${bg}`)).toContain('heroLabel/accent');
+    expect(contrastProblems({ ...PROGRAM.theme, accent: '#B8743A', accentDark: '#7E4214' }).some((p) => p.startsWith('hero label'))).toBe(true);
+  });
+  it('mixes colors the way CSS color-mix does in sRGB', () => {
+    expect(mix('#FFFFFF', '#000000', 0.5)).toBe('#808080');
+    expect(mix('#A3561A', '#F4F1EA', 0.08)).toBe('#EEE5D9');
   });
 });
 
