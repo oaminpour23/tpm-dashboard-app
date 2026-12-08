@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import type { Source } from '../src/config/program.js';
+import { isSampleMode, type Source } from '../src/config/program.js';
 import { normalizeKey, readSheets, SheetReadError } from './readSheets.js';
 import { GET, respond } from '../api/sheets.js';
 import { sampleDatasets } from '../src/data/sample.js';
@@ -71,7 +71,8 @@ describe('sample mode', () => {
     expect(getToken).not.toHaveBeenCalled();
     expect(fetch).not.toHaveBeenCalled();
   });
-  it('GET answers 200 with the sample when the template has no Google settings', async () => {
+  // Only true while this repo's own program.json uses SAMPLE (the template); a real program reads Google instead.
+  it.skipIf(!isSampleMode())('GET answers 200 with the sample when the template has no Google settings', async () => {
     vi.stubEnv('GOOGLE_SERVICE_ACCOUNT_EMAIL', '');
     vi.stubEnv('GOOGLE_PRIVATE_KEY', '');
     const res = await GET(new Request('http://localhost/api/sheets'));

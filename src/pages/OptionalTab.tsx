@@ -39,7 +39,7 @@ export function OptionalTabPage({ payload, tab }: { payload: SheetsPayload; tab:
       )}
       {tab.layout === 'trend'
         ? <div className="card"><TrendChart rows={rows} series={tab.series ?? []}
-            ariaLabel={`${tab.label}: ${(tab.series ?? []).map((s) => s.label).join(', ')} by month`} /></div>
+            ariaLabel={`${tab.label}: ${(tab.series ?? []).map((s) => s.label).join(', ')} over time`} /></div>
         : <Table rows={rows} tab={tab} />}
     </section>
   );

@@ -42,11 +42,11 @@ describe('healthItems', () => {
 
 describe('headlineLatest', () => {
   it('gives the latest month and the change since three months earlier', () => {
-    expect(headlineLatest(rows('metric_monthly'))).toEqual({ month: 'Oct', value: 55, target: 70, change: 17 });
+    expect(headlineLatest(rows('metric_monthly'))).toEqual({ month: 'Oct', value: 55, target: 70, change: 17, since: 'Jul' });
   });
   it('uses the first month when there are fewer than four', () => {
     const r = parseValues([['month', 'value', 'target'], ['Jan', '10.25', '20'], ['Feb', '12.3', '20']]);
-    expect(headlineLatest(r)).toEqual({ month: 'Feb', value: 12.3, target: 20, change: 2.1 });
+    expect(headlineLatest(r)).toEqual({ month: 'Feb', value: 12.3, target: 20, change: 2.1, since: 'Jan' });
   });
   it('is null with no rows', () => {
     expect(headlineLatest([])).toBeNull();

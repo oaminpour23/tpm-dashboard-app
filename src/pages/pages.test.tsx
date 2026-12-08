@@ -62,7 +62,7 @@ describe('Health', () => {
     expect(html).toMatch(/Customer satisfaction[\s\S]*?tone-muted[\s\S]*?No data/);
   });
   it('labels the trend chart', () => {
-    expect(html).toContain('aria-label="Customers on the new platform by month against target, Mar to Oct"');
+    expect(html).toContain('aria-label="Customers on the new platform over time against target, Mar to Oct"');
   });
 });
 
@@ -84,6 +84,11 @@ describe('Header', () => {
     expect(html).toContain('Project Lighthouse (sample)');
     expect(html).toContain('Simulated data');
     expect(html).toContain('Action needed: Time to recover.');
+  });
+  it('names the earlier row the headline change is measured from, not a fixed period', () => {
+    const html = text(render(<Header program={PROGRAM} payload={payload} refreshing={false} onRefresh={() => {}} />));
+    expect(html).toContain('since Jul.');
+    expect(html).not.toContain('three months');
   });
   it('has a dark mode toggle', () => {
     const html = render(<Header program={PROGRAM} payload={payload} refreshing={false} onRefresh={() => {}} />);
@@ -135,7 +140,7 @@ describe('optional tabs', () => {
   it('trend: draws one line per series', () => {
     const html = render(<OptionalTabPage payload={payload} tab={{ id: 'growth', label: 'Growth', layout: 'trend', dataset: 'metric_monthly',
       series: [{ key: 'value', label: 'Customers moved' }, { key: 'target', label: 'Goal' }] }} />);
-    expect(html).toContain('aria-label="Growth: Customers moved, Goal by month, Mar to Oct"');
+    expect(html).toContain('aria-label="Growth: Customers moved, Goal over time, Mar to Oct"');
   });
   it('shows an empty state when the dataset has no rows', () => {
     expect(render(<OptionalTabPage payload={empty} tab={vendors} />)).toContain('No rows in this sheet yet.');

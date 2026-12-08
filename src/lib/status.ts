@@ -32,12 +32,12 @@ export function healthItems(rows: Row[]) {
   });
 }
 
-/** Latest month of the headline metric, and its change since three months earlier (or the first month). */
+/** Latest row of the headline metric, and its change since three rows earlier (or the first row), named by that row's label. */
 export function headlineLatest(rows: Row[]) {
   if (!rows.length) return null;
   const last = rows[rows.length - 1];
   const before = rows[Math.max(0, rows.length - 4)];
-  return { month: str(last.month), value: num(last.value), target: num(last.target), change: round1(num(last.value) - num(before.value)) };
+  return { month: str(last.month), value: num(last.value), target: num(last.target), change: round1(num(last.value) - num(before.value)), since: str(before.month) };
 }
 
 const RANK: Record<Health, number> = { 'No data': -1, Healthy: 0, Watch: 1, 'Action needed': 2 };

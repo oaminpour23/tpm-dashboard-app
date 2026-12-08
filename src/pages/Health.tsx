@@ -12,9 +12,9 @@ export function Health({ payload, program }: PageProps) {
   return (
     <section>
       <div className="card">
-        <p className="label">{program.headline.label} by month</p>
+        <p className="label">{program.headline.label} over time</p>
         <TrendChart rows={rowsOf(payload, 'metric_monthly')} unit={program.headline.unit}
-          ariaLabel={`${program.headline.label} by month against target`}
+          ariaLabel={`${program.headline.label} over time against target`}
           series={[{ key: 'value', label: program.headline.label }, { key: 'target', label: 'Target', dashed: true }]} />
       </div>
       <h2 className="h2">Health items</h2>

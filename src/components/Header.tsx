@@ -14,7 +14,7 @@ function Takeaway({ program, payload }: { program: ProgramConfig; payload: Sheet
   return (
     <p className="sub">
       {h && !Number.isNaN(h.value) && <>{program.headline.label} is at <b>{withUnit(h.value, unit)}</b> against a {withUnit(h.target, unit)} target
-        {change ? `, ${change} in three months` : ''}.{' '}</>}
+        {change && h ? `, ${change} since ${h.since}` : ''}.{' '}</>}
       {bad.length ? `Action needed: ${bad.join(', ')}.` : 'All health items are on target or within their amber band.'}
     </p>
   );
