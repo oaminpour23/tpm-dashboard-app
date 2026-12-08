@@ -1,5 +1,5 @@
 import { NavLink } from 'react-router-dom';
-import type { ProgramConfig } from '../config/program';
+import { SAMPLE_ID, sheetUrl, type ProgramConfig } from '../config/program';
 import type { SheetsPayload } from '../data/types';
 import { changeWithUnit, withUnit } from '../lib/format';
 import { headlineLatest, healthItems } from '../lib/status';
@@ -20,6 +20,18 @@ function Takeaway({ program, payload }: { program: ProgramConfig; payload: Sheet
   );
 }
 
+/** "Simulated data" / "Live data", linked to the source: the sheet if there is one, the Home tab's sheet list if there are several. */
+function DataBadge({ program }: { program: ProgramConfig }) {
+  const label = program.program.data === 'simulated' ? 'Simulated data' : 'Live data';
+  const real = program.sources.filter((s) => s.spreadsheetId !== SAMPLE_ID);
+  if (real.length === 0) return <span className="badge">{label}</span>;
+  if (real.length === 1) {
+    return <a className="badge badge-link" href={sheetUrl(real[0].spreadsheetId)} target="_blank" rel="noopener noreferrer"
+      title={`Open the source sheet: ${real[0].label}`}>{label}</a>;
+  }
+  return <a className="badge badge-link" href="/" title="See the source sheets on Program Home">{label}</a>;
+}
+
 interface Props { program: ProgramConfig; payload: SheetsPayload | null; refreshing: boolean; onRefresh: () => void }
 
 export function Header({ program, payload, refreshing, onRefresh }: Props) {
@@ -33,7 +45,7 @@ export function Header({ program, payload, refreshing, onRefresh }: Props) {
         </div>
         <div className="tools">
           {program.program.badge && <span className="badge">{program.program.badge}</span>}
-          <span className="badge">{program.program.data === 'simulated' ? 'Simulated data' : 'Live data'}</span>
+          <DataBadge program={program} />
           <button className="btn" type="button" onClick={onRefresh} disabled={refreshing}>
             {refreshing ? 'Refreshing…' : 'Refresh data'}
           </button>

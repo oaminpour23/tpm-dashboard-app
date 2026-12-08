@@ -98,6 +98,20 @@ describe('Header', () => {
     const p = withProgram((x) => { x.program.badge = 'Interview case'; });
     expect(text(render(<Header program={p} payload={payload} refreshing={false} onRefresh={() => {}} />))).toContain('Interview case');
   });
+  it('links the data badge to the sheet when there is one spreadsheet', () => {
+    const p = withProgram((x) => { x.sources = [{ ...x.sources[0], spreadsheetId: '1abcREAL', tabs: Object.assign({}, ...x.sources.map((s: { tabs: object }) => s.tabs)) }]; });
+    const html = render(<Header program={p} payload={payload} refreshing={false} onRefresh={() => {}} />);
+    expect(html).toMatch(/<a class="badge badge-link" href="https:\/\/docs\.google\.com\/spreadsheets\/d\/1abcREAL\/edit"[^>]*target="_blank"[^>]*>Simulated data<\/a>/);
+  });
+  it('links the data badge to the Home tab when there are several spreadsheets', () => {
+    const p = withProgram((x) => { x.sources.forEach((s: { spreadsheetId: string }, i: number) => { s.spreadsheetId = `1REAL${i}`; }); });
+    const html = render(<Header program={p} payload={payload} refreshing={false} onRefresh={() => {}} />);
+    expect(html).toMatch(/<a class="badge badge-link" href="\/"[^>]*>Simulated data<\/a>/);
+  });
+  it('leaves the data badge as plain text in sample mode', () => {
+    const html = render(<Header program={PROGRAM} payload={payload} refreshing={false} onRefresh={() => {}} />);
+    expect(html).toContain('<span class="badge">Simulated data</span>');
+  });
   it('says Live data for a real program', () => {
     const p = withProgram((x) => { x.program.data = 'real'; });
     expect(text(render(<Header program={p} payload={payload} refreshing={false} onRefresh={() => {}} />))).toContain('Live data');
