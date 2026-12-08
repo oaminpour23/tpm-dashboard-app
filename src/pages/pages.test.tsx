@@ -85,6 +85,10 @@ describe('Header', () => {
     expect(html).toContain('Simulated data');
     expect(html).toContain('Action needed: Time to recover.');
   });
+  it('shows the optional badge beside the data label', () => {
+    const p = withProgram((x) => { x.program.badge = 'Interview case'; });
+    expect(text(render(<Header program={p} payload={payload} refreshing={false} onRefresh={() => {}} />))).toContain('Interview case');
+  });
   it('says Live data for a real program', () => {
     const p = withProgram((x) => { x.program.data = 'real'; });
     expect(text(render(<Header program={p} payload={payload} refreshing={false} onRefresh={() => {}} />))).toContain('Live data');

@@ -12,6 +12,8 @@ export const STANDARD_TABS: StandardTab[] = ['home', 'health', 'roadmap', 'risks
 export interface Theme {
   accent: string; accentDark: string; text: string; muted: string; line: string;
   panel: string; background: string; ok: string; warn: string; bad: string;
+  /** Optional color for On track / In progress; the accent when not set. */
+  progress?: string;
 }
 export const THEME_KEYS: (keyof Theme)[] = ['accent', 'accentDark', 'text', 'muted', 'line', 'panel', 'background', 'ok', 'warn', 'bad'];
 
@@ -29,7 +31,7 @@ export interface OptionalTab {
   series?: { key: string; label: string }[];
 }
 export interface ProgramConfig {
-  program: { name: string; purpose: string; data: 'real' | 'simulated'; docs: { label: string; url: string }[] };
+  program: { name: string; purpose: string; data: 'real' | 'simulated'; docs: { label: string; url: string }[]; badge?: string };
   theme: Theme;
   sources: Source[];
   headline: { label: string; unit: string; direction: Direction; note?: string };
@@ -68,9 +70,11 @@ export function validateProgram(input: unknown): { ok: true; program: ProgramCon
   need(p.data === 'real' || p.data === 'simulated', 'program.data must be "real" or "simulated"');
   need(Array.isArray(p.docs) && p.docs.every((d: unknown) => isObj(d) && isText(d.label) && isText(d.url)),
     'program.docs must be a list of { label, url }');
+  need(p.badge === undefined || isText(p.badge), 'program.badge must be text when given');
 
   const theme = isObj(input.theme) ? input.theme : {};
   for (const k of THEME_KEYS) need(isColor(theme[k]), `theme.${k} must be a #RRGGBB color`);
+  need(theme.progress === undefined || isColor(theme.progress), 'theme.progress must be a #RRGGBB color');
 
   const sources: unknown[] = Array.isArray(input.sources) ? input.sources : [];
   need(sources.length > 0, 'sources must list at least one spreadsheet');

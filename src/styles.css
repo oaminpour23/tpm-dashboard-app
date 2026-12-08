@@ -1,6 +1,6 @@
 :root {
   /* Fallbacks only: main.tsx sets every color from program.json's theme before the first render. */
-  --accent: #A3561A; --accent-d: #7E4214;
+  --accent: #9C5218; --accent-d: #7E4214;
   --fg: #1D1C1A; --muted: #4A4640; --line: #DDD6C8; --panel: #FBFAF6; --bg: #F4F1EA;
   --ok: #2E6B30; --warn: #8A5200; --bad: #B3261E;
   --radius: 10px;
@@ -35,7 +35,7 @@ body { margin: 0; }
 .grid-2 { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); margin-bottom: 16px; }
 .card { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; min-width: 0; }
 .hero { background: linear-gradient(135deg, var(--accent) 0%, var(--accent-d) 100%); color: #fff; border: 0; }
-.hero .label, .hero .note { color: rgba(255, 255, 255, 0.88); }
+.hero .label, .hero .note { color: #FFFFFF; }
 .label { font-size: 0.75rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); margin: 0 0 6px; }
 .big { font-size: 2.2rem; font-weight: 600; line-height: 1.1; font-variant-numeric: tabular-nums; }
 .hero .big { font-size: 3rem; }
@@ -59,7 +59,7 @@ body { margin: 0; }
 
 .pill { display: inline-block; font-size: 0.78rem; font-weight: 600; border-radius: 999px; padding: 1px 9px; white-space: nowrap; border: 1px solid currentColor; }
 .tone-ok { color: var(--ok); } .tone-warn { color: var(--warn); } .tone-bad { color: var(--bad); }
-.tone-prog { color: var(--accent); } .tone-muted { color: var(--muted); }
+.tone-prog { color: var(--prog, var(--accent)); } .tone-muted { color: var(--muted); }
 .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: currentColor; margin-right: 6px; vertical-align: middle; }
 .bar { height: 6px; background: var(--line); border-radius: 3px; overflow: hidden; margin-top: 8px; }
 .bar > span { display: block; height: 100%; background: var(--accent); }

@@ -16,7 +16,7 @@ export function themeVars(theme: Theme): Record<string, string> {
   return {
     '--accent': theme.accent, '--accent-d': theme.accentDark, '--fg': theme.text, '--muted': theme.muted,
     '--line': theme.line, '--panel': theme.panel, '--bg': theme.background,
-    '--ok': theme.ok, '--warn': theme.warn, '--bad': theme.bad,
+    '--ok': theme.ok, '--warn': theme.warn, '--bad': theme.bad, '--prog': theme.progress ?? theme.accent,
   };
 }
 
@@ -31,9 +31,9 @@ const derived = (t: Theme) => ({
   white: '#FFFFFF',
   shadedRow: mix(t.accent, t.background, 0.08), // .table tr.top: accent 8% over the page background
   bannerBackground: mix(t.bad, t.panel, 0.07),  // .banner
-  heroLabel: mix('#FFFFFF', t.accent, 0.88),      // .hero .label/.note: white at 88% over the lighter end of the hero
+  heroLabel: '#FFFFFF',                           // .hero .label/.note: solid white over the lighter end of the hero
 });
-type Key = keyof Theme | keyof ReturnType<typeof derived>;
+type Key = Exclude<keyof Theme, 'progress'> | 'progress' | keyof ReturnType<typeof derived>;
 const NAMES: Partial<Record<Key, string>> = { white: 'white text', shadedRow: 'shaded top rows', bannerBackground: 'the error banner', heroLabel: 'hero label' };
 
 /** [text, background] pairs the page actually draws. */
@@ -45,10 +45,11 @@ export const CONTRAST_PAIRS: [Key, Key][] = [
   ['text', 'shadedRow'], ['muted', 'shadedRow'], ['ok', 'shadedRow'], ['warn', 'shadedRow'], ['bad', 'shadedRow'],
   ['bad', 'bannerBackground'],
   ['white', 'accent'], ['white', 'accentDark'], ['heroLabel', 'accent'],
+  ['progress', 'panel'], ['progress', 'background'], ['progress', 'shadedRow'],
 ];
 
 export function contrastProblems(theme: Theme): string[] {
-  const all = { ...theme, ...derived(theme) };
+  const all: Record<Key, string> = { ...theme, progress: theme.progress ?? theme.accent, ...derived(theme) };
   const name = (k: Key) => NAMES[k] ?? `theme.${k}`;
   return CONTRAST_PAIRS.flatMap(([fg, bg]) => {
     const ratio = contrastRatio(all[fg], all[bg]);

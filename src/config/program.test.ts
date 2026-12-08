@@ -39,6 +39,11 @@ describe('validateProgram', () => {
     expect(errorsOf((p) => { p.theme.accent = 'orange'; })).toContain('theme.accent must be a #RRGGBB color');
     expect(errorsOf((p) => { delete p.theme.bad; })).toContain('theme.bad must be a #RRGGBB color');
   });
+  it('accepts an optional progress color and badge, and checks them', () => {
+    expect(errorsOf((p) => { p.theme.progress = '#191919'; p.program.badge = 'Interview case'; })).toEqual([]);
+    expect(errorsOf((p) => { p.theme.progress = 'grey'; })).toContain('theme.progress must be a #RRGGBB color');
+    expect(errorsOf((p) => { p.program.badge = ''; })).toContain('program.badge must be text when given');
+  });
   it('requires the headline direction to be higher or lower', () => {
     expect(errorsOf((p) => { p.headline.direction = 'up'; })).toContain('headline.direction must be "higher" or "lower"');
   });

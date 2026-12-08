@@ -30,13 +30,28 @@ describe('the backgrounds the page really draws on', () => {
   });
 });
 
+describe('progress color', () => {
+  it('colors On track and In progress with theme.progress, or the accent when not set', () => {
+    expect(themeVars({ ...PROGRAM.theme, progress: '#191919' })['--prog']).toBe('#191919');
+    expect(themeVars(PROGRAM.theme)['--prog']).toBe(PROGRAM.theme.accent);
+  });
+  it('checks the progress color on cards, the page and shaded rows', () => {
+    const problems = contrastProblems({ ...PROGRAM.theme, progress: '#BBBBBB' });
+    for (const bg of ['theme.panel', 'theme.background', 'shaded top rows']) expect(problems.some((p) => p.startsWith(`theme.progress on ${bg}`))).toBe(true);
+  });
+  it('treats the hero label as solid white', () => {
+    expect(contrastProblems({ ...PROGRAM.theme, accent: '#EB1700', accentDark: '#B81200', background: '#FFFFFF', panel: '#FFFFFF' })
+      .filter((p) => p.startsWith('hero label'))).toEqual([]);
+  });
+});
+
 describe('themeVars', () => {
   it('maps the theme to CSS variables', () => {
     const vars = themeVars(PROGRAM.theme);
     expect(vars['--accent']).toBe(PROGRAM.theme.accent);
     expect(vars['--accent-d']).toBe(PROGRAM.theme.accentDark);
     expect(vars['--bg']).toBe(PROGRAM.theme.background);
-    expect(Object.keys(vars)).toHaveLength(10);
+    expect(Object.keys(vars)).toHaveLength(11);
   });
 });
 

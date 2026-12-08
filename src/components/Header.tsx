@@ -31,6 +31,7 @@ export function Header({ program, payload, refreshing, onRefresh }: Props) {
           {payload ? <Takeaway program={program} payload={payload} /> : <p className="sub">Reading the source sheets…</p>}
         </div>
         <div className="tools">
+          {program.program.badge && <span className="badge">{program.program.badge}</span>}
           <span className="badge">{program.program.data === 'simulated' ? 'Simulated data' : 'Live data'}</span>
           <button className="btn" type="button" onClick={onRefresh} disabled={refreshing}>
             {refreshing ? 'Refreshing…' : 'Refresh data'}
