@@ -2,8 +2,15 @@ export type Cell = string | number;
 export type Row = Record<string, Cell>;
 
 const NUMERIC = /^-?(\d{1,3}(,\d{3})+|\d+)(\.\d+)?$/;
-/** Numeric text, including Google Sheets' thousands commas ("2,400"), as a number; otherwise null. */
-const toNumber = (s: string): number | null => (NUMERIC.test(s) ? Number(s.replace(/,/g, '')) : null);
+/**
+ * Numeric text as a number, otherwise null. Accepts what Google Sheets returns for formatted cells:
+ * thousands commas ("2,400"), a percent sign ("95%" → 95) and a leading currency sign ("$1,200", "-$40").
+ * Units are shown from their own column, so the sign itself is dropped.
+ */
+const toNumber = (s: string): number | null => {
+  const bare = s.replace(/\s*%$/, '').replace(/^(-?)[$€£]/, '$1');
+  return NUMERIC.test(bare) ? Number(bare.replace(/,/g, '')) : null;
+};
 
 /** Turns a Sheets API `values` array into rows: first row = column names, numeric text → numbers. */
 export function parseValues(values: unknown[][] | undefined): Row[] {
