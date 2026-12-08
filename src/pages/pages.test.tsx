@@ -85,6 +85,10 @@ describe('Header', () => {
     expect(html).toContain('Simulated data');
     expect(html).toContain('Action needed: Time to recover.');
   });
+  it('has a dark mode toggle', () => {
+    const html = render(<Header program={PROGRAM} payload={payload} refreshing={false} onRefresh={() => {}} />);
+    expect(html).toContain('aria-label="Switch to dark mode"');
+  });
   it('shows the optional badge beside the data label', () => {
     const p = withProgram((x) => { x.program.badge = 'Interview case'; });
     expect(text(render(<Header program={p} payload={payload} refreshing={false} onRefresh={() => {}} />))).toContain('Interview case');

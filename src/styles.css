@@ -1,13 +1,19 @@
 :root {
+  /* Light or dark follows the system setting; data-theme (the header toggle) overrides it. */
+  color-scheme: light dark;
   /* Fallbacks only: main.tsx sets every color from program.json's theme before the first render. */
-  --accent: #9C5218; --accent-d: #7E4214;
-  --fg: #1D1C1A; --muted: #4A4640; --line: #DDD6C8; --panel: #FBFAF6; --bg: #F4F1EA;
-  --ok: #2E6B30; --warn: #8A5200; --bad: #B3261E;
+  --accent: light-dark(#9C5218, #B57D52); --accent-d: #7E4214;
+  --fill: #9C5218; --fill-d: #7E4214;
+  --fg: light-dark(#1D1C1A, #E8E8E8); --muted: light-dark(#4A4640, #A8A8A8); --line: light-dark(#DDD6C8, #3A3A3A);
+  --panel: light-dark(#FBFAF6, #1E1E1E); --bg: light-dark(#F4F1EA, #121212);
+  --ok: light-dark(#2E6B30, #7DCB8E); --warn: light-dark(#8A5200, #E9B35F); --bad: light-dark(#B3261E, #FF8A80);
   --radius: 10px;
   font-family: Inter, system-ui, -apple-system, 'Segoe UI', sans-serif;
   color: var(--fg); background: var(--bg);
   font-size: 15px; line-height: 1.5;
 }
+:root[data-theme="light"] { color-scheme: light; }
+:root[data-theme="dark"] { color-scheme: dark; }
 * { box-sizing: border-box; }
 body { margin: 0; }
 .app { max-width: 1240px; margin: 0 auto; padding: 28px 24px 64px; }
@@ -18,8 +24,11 @@ body { margin: 0; }
 .sub b { color: var(--fg); }
 .tools { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
 .badge { font-size: 0.8rem; font-weight: 500; color: var(--accent); border: 1px solid var(--accent); border-radius: 999px; padding: 2px 10px; white-space: nowrap; }
-.btn { font: inherit; font-size: 0.85rem; font-weight: 600; color: #fff; background: var(--accent); border: 0; border-radius: 8px; padding: 7px 14px; cursor: pointer; }
-.btn:hover { background: var(--accent-d); }
+.btn { font: inherit; font-size: 0.85rem; font-weight: 600; color: #fff; background: var(--fill); border: 0; border-radius: 8px; padding: 7px 14px; cursor: pointer; }
+.btn:hover { background: var(--fill-d); }
+.btn-ghost { font: inherit; font-size: 1rem; line-height: 1; color: var(--fg); background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; cursor: pointer; }
+.btn-ghost:hover { border-color: var(--accent); }
+.btn:focus-visible, .btn-ghost:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .btn:disabled { opacity: 0.7; cursor: progress; }
 .note { font-size: 0.8rem; color: var(--muted); }
 
@@ -34,7 +43,7 @@ body { margin: 0; }
 .grid { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); }
 .grid-2 { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); margin-bottom: 16px; }
 .card { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; min-width: 0; }
-.hero { background: linear-gradient(135deg, var(--accent) 0%, var(--accent-d) 100%); color: #fff; border: 0; }
+.hero { background: linear-gradient(135deg, var(--fill) 0%, var(--fill-d) 100%); color: #fff; border: 0; }
 .hero .label, .hero .note { color: #FFFFFF; }
 .label { font-size: 0.75rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); margin: 0 0 6px; }
 .big { font-size: 2.2rem; font-weight: 600; line-height: 1.1; font-variant-numeric: tabular-nums; }

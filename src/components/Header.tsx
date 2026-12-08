@@ -4,6 +4,7 @@ import type { SheetsPayload } from '../data/types';
 import { changeWithUnit, withUnit } from '../lib/format';
 import { headlineLatest, healthItems } from '../lib/status';
 import { tabsFor } from '../pages/tabs';
+import { ThemeToggle } from './ThemeToggle';
 
 function Takeaway({ program, payload }: { program: ProgramConfig; payload: SheetsPayload }) {
   const h = headlineLatest(payload.datasets.metric_monthly ?? []);
@@ -37,6 +38,7 @@ export function Header({ program, payload, refreshing, onRefresh }: Props) {
             {refreshing ? 'Refreshing…' : 'Refresh data'}
           </button>
           {refreshedAt && <span className="note" aria-live="polite">Last refreshed {refreshedAt}</span>}
+          <ThemeToggle />
         </div>
       </header>
       <nav className="tabs" aria-label="Dashboard sections">
