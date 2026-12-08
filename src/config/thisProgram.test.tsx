@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
 import raw from '../../program.json' with { type: 'json' };
 import { Header } from '../components/Header';
 import { samplePayload, sampleDatasets } from '../data/sample';
-import { contrastProblems } from '../lib/contrast';
+import { paletteProblems } from '../lib/contrast';
 import { Health } from '../pages/Health';
 import { Home } from '../pages/Home';
 import { OptionalTabPage } from '../pages/OptionalTab';
@@ -21,8 +21,8 @@ describe("this repo's program.json", () => {
   it('matches the columns in sample/data.json', () => {
     expect(checkAgainstData(PROGRAM, sampleDatasets())).toEqual([]);
   });
-  it('has a readable palette', () => {
-    expect(contrastProblems(PROGRAM.theme)).toEqual([]);
+  it('has a readable palette in light and dark mode', () => {
+    expect(paletteProblems(PROGRAM)).toEqual([]);
   });
   it('renders every tab from sample/data.json', () => {
     const payload = samplePayload();

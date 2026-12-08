@@ -4,9 +4,9 @@ import { BrowserRouter } from 'react-router-dom'
 import './styles.css'
 import App from './App.tsx'
 import { PROGRAM } from './config/program'
-import { themeVars } from './lib/contrast'
+import { darkTheme, themeVars } from './lib/contrast'
 
-for (const [name, value] of Object.entries(themeVars(PROGRAM.theme))) document.documentElement.style.setProperty(name, value)
+for (const [name, value] of Object.entries(themeVars(PROGRAM.theme, darkTheme(PROGRAM.theme, PROGRAM.themeDark)))) document.documentElement.style.setProperty(name, value)
 document.title = PROGRAM.program.name
 
 createRoot(document.getElementById('root')!).render(

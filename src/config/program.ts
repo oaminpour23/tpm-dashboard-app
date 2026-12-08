@@ -33,6 +33,8 @@ export interface OptionalTab {
 export interface ProgramConfig {
   program: { name: string; purpose: string; data: 'real' | 'simulated'; docs: { label: string; url: string }[]; badge?: string };
   theme: Theme;
+  /** Optional dark-mode colors; any key left out is generated (see darkTheme in lib/contrast). */
+  themeDark?: Partial<Theme>;
   sources: Source[];
   headline: { label: string; unit: string; direction: Direction; note?: string };
   tabs: { labels?: Partial<Record<StandardTab, string>>; optional: OptionalTab[] };
@@ -75,6 +77,13 @@ export function validateProgram(input: unknown): { ok: true; program: ProgramCon
   const theme = isObj(input.theme) ? input.theme : {};
   for (const k of THEME_KEYS) need(isColor(theme[k]), `theme.${k} must be a #RRGGBB color`);
   need(theme.progress === undefined || isColor(theme.progress), 'theme.progress must be a #RRGGBB color');
+  if (input.themeDark !== undefined) {
+    if (!isObj(input.themeDark)) errors.push('themeDark must be an object of theme colors');
+    else for (const [k, v] of Object.entries(input.themeDark)) {
+      if (![...THEME_KEYS, 'progress'].includes(k as keyof Theme)) errors.push(`themeDark.${k} is not a theme color`);
+      else need(isColor(v), `themeDark.${k} must be a #RRGGBB color`);
+    }
+  }
 
   const sources: unknown[] = Array.isArray(input.sources) ? input.sources : [];
   need(sources.length > 0, 'sources must list at least one spreadsheet');

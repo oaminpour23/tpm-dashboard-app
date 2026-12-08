@@ -44,6 +44,12 @@ describe('validateProgram', () => {
     expect(errorsOf((p) => { p.theme.progress = 'grey'; })).toContain('theme.progress must be a #RRGGBB color');
     expect(errorsOf((p) => { p.program.badge = ''; })).toContain('program.badge must be text when given');
   });
+  it('accepts an optional themeDark with some colors, and checks it', () => {
+    expect(errorsOf((p) => { p.themeDark = { accent: '#FF7A6B' }; })).toEqual([]);
+    expect(errorsOf((p) => { p.themeDark = { accent: 'pink' }; })).toContain('themeDark.accent must be a #RRGGBB color');
+    expect(errorsOf((p) => { p.themeDark = { glow: '#FFFFFF' }; })).toContain('themeDark.glow is not a theme color');
+    expect(errorsOf((p) => { p.themeDark = 'dark'; })).toContain('themeDark must be an object of theme colors');
+  });
   it('requires the headline direction to be higher or lower', () => {
     expect(errorsOf((p) => { p.headline.direction = 'up'; })).toContain('headline.direction must be "higher" or "lower"');
   });
