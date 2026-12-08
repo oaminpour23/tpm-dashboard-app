@@ -11,6 +11,11 @@ describe('parseValues', () => {
       .toEqual([{ v: -3 }, { v: 99.993 }, { v: 'Jan (next year)' }, { v: '98.9%' }]);
   });
 
+  it('reads numbers formatted with thousands commas, as Google Sheets returns them', () => {
+    expect(parseValues([['v'], ['2,400'], ['-1,234.5'], ['1,2'], ['12,3456']]))
+      .toEqual([{ v: 2400 }, { v: -1234.5 }, { v: '1,2' }, { v: '12,3456' }]);
+  });
+
   it('returns no rows for a missing or empty tab', () => {
     expect(parseValues(undefined)).toEqual([]);
     expect(parseValues([])).toEqual([]);
@@ -25,5 +30,6 @@ describe('num', () => {
     expect(num('')).toBeNaN();
     expect(num(undefined)).toBeNaN();
     expect(num('n/a')).toBeNaN();
+    expect(num('3,100')).toBe(3100);
   });
 });

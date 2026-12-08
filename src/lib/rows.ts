@@ -1,7 +1,9 @@
 export type Cell = string | number;
 export type Row = Record<string, Cell>;
 
-const NUMERIC = /^-?\d+(\.\d+)?$/;
+const NUMERIC = /^-?(\d{1,3}(,\d{3})+|\d+)(\.\d+)?$/;
+/** Numeric text, including Google Sheets' thousands commas ("2,400"), as a number; otherwise null. */
+const toNumber = (s: string): number | null => (NUMERIC.test(s) ? Number(s.replace(/,/g, '')) : null);
 
 /** Turns a Sheets API `values` array into rows: first row = column names, numeric text → numbers. */
 export function parseValues(values: unknown[][] | undefined): Row[] {
@@ -11,7 +13,7 @@ export function parseValues(values: unknown[][] | undefined): Row[] {
     .filter((r) => r.some((c) => String(c ?? '').trim() !== ''))
     .map((r) => Object.fromEntries(columns.map((col, i) => {
       const s = String(r[i] ?? '').trim();
-      return [col, NUMERIC.test(s) ? Number(s) : s];
+      return [col, toNumber(s) ?? s];
     })));
 }
 
@@ -19,5 +21,5 @@ export function parseValues(values: unknown[][] | undefined): Row[] {
 export function num(v: Cell | undefined): number {
   if (typeof v === 'number') return v;
   const s = String(v ?? '').trim();
-  return NUMERIC.test(s) ? Number(s) : NaN;
+  return toNumber(s) ?? NaN;
 }
