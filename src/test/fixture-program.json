@@ -1,0 +1,68 @@
+{
+  "program": {
+    "name": "Project Lighthouse (sample)",
+    "purpose": "Fictional sample program that shows every part of the dashboard: moving customers from an old billing platform to a new one.",
+    "data": "simulated",
+    "docs": [
+      { "label": "Program hub (example link)", "url": "https://example.com/program-hub" },
+      { "label": "Kickoff deck (example link)", "url": "https://example.com/kickoff-deck" }
+    ]
+  },
+  "theme": {
+    "accent": "#A3561A",
+    "accentDark": "#7E4214",
+    "text": "#1D1C1A",
+    "muted": "#4A4640",
+    "line": "#DDD6C8",
+    "panel": "#FBFAF6",
+    "background": "#F4F1EA",
+    "ok": "#2E6B30",
+    "warn": "#8A5200",
+    "bad": "#B3261E"
+  },
+  "sources": [
+    { "label": "Program tracker", "spreadsheetId": "SAMPLE", "tabs": { "workstreams": "workstreams", "milestones": "milestones", "risks": "risks" } },
+    { "label": "Metrics", "spreadsheetId": "SAMPLE", "tabs": { "metric_monthly": "metric_monthly", "health_items": "health_items" } },
+    { "label": "Migration tracker", "spreadsheetId": "SAMPLE", "tabs": { "vendors": "vendors", "cutover": "cutover" } }
+  ],
+  "headline": {
+    "label": "Customers on the new platform",
+    "unit": "%",
+    "direction": "higher",
+    "note": "of active customers billed on the new platform"
+  },
+  "tabs": {
+    "optional": [
+      {
+        "id": "vendors",
+        "label": "Vendors",
+        "layout": "table",
+        "dataset": "vendors",
+        "intro": "Outside vendors the migration depends on. Flagged rows are reviewed weekly.",
+        "columns": [
+          { "key": "vendor", "label": "Vendor" },
+          { "key": "owner", "label": "Owner" },
+          { "key": "service", "label": "What they provide" },
+          { "key": "renewal", "label": "Renewal" },
+          { "key": "status", "label": "Status", "kind": "pill" }
+        ],
+        "highlight": "flagged"
+      },
+      {
+        "id": "cutover",
+        "label": "Cutover",
+        "layout": "summary",
+        "dataset": "cutover",
+        "intro": "Customer groups by cutover stage.",
+        "groupBy": "stage",
+        "order": ["Not started", "In progress", "Done"],
+        "columns": [
+          { "key": "cohort", "label": "Customer group" },
+          { "key": "customers", "label": "Customers", "kind": "number" },
+          { "key": "owner", "label": "Owner" },
+          { "key": "stage", "label": "Stage", "kind": "pill" }
+        ]
+      }
+    ]
+  }
+}

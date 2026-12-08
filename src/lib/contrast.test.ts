@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { PROGRAM } from '../config/program';
+import { TEST_PROGRAM as PROGRAM } from '../test/fixture';
 import { CONTRAST_PAIRS, contrastProblems, contrastRatio, themeVars } from './contrast';
 
 describe('contrastRatio', () => {
@@ -20,8 +20,8 @@ describe('themeVars', () => {
   });
 });
 
-describe('the program palette', () => {
-  it('passes 4.5:1 for every text pair', () => {
+describe('contrastProblems', () => {
+  it('passes the test palette', () => {
     expect(contrastProblems(PROGRAM.theme)).toEqual([]);
   });
   it('names a failing pair', () => {

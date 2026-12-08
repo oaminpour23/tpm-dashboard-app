@@ -1,8 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import raw from '../../program.json' with { type: 'json' };
-import sample from '../../sample/data.json' with { type: 'json' };
-import { parseValues, type Row } from '../lib/rows';
-import { checkAgainstData, PROGRAM, validateProgram, type ProgramConfig } from './program';
+import { TEST_PROGRAM as PROGRAM, TEST_PROGRAM_RAW as raw, testDatasets as sampleRows } from '../test/fixture';
+import { checkAgainstData, validateProgram, type ProgramConfig } from './program';
 
 const clone = <T,>(v: T): T => JSON.parse(JSON.stringify(v)) as T;
 const errorsOf = (edit: (p: any) => void) => {
@@ -11,11 +9,9 @@ const errorsOf = (edit: (p: any) => void) => {
   const r = validateProgram(p);
   return r.ok ? [] : r.errors;
 };
-const sampleRows = (): Record<string, Row[]> =>
-  Object.fromEntries(Object.entries(sample.datasets).map(([k, v]) => [k, parseValues(v as unknown[][])]));
 
 describe('validateProgram', () => {
-  it('accepts the sample program.json', () => {
+  it('accepts the test program', () => {
     expect(validateProgram(raw)).toEqual({ ok: true, program: raw });
     expect(PROGRAM.program.name).toBe('Project Lighthouse (sample)');
   });

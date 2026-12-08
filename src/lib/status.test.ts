@@ -1,9 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import sample from '../../sample/data.json' with { type: 'json' };
+import { testRows as rows } from '../test/fixture';
 import { parseValues } from './rows';
 import { headlineLatest, healthItems, itemStatus, overallStatus, tone } from './status';
 
-const rows = (id: keyof typeof sample.datasets) => parseValues(sample.datasets[id] as unknown[][]);
 
 describe('itemStatus', () => {
   it('higher is better: on target, within the band, beyond it, blank', () => {
