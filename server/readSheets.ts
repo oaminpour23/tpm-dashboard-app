@@ -1,5 +1,5 @@
 // Reads every dataset from the source spreadsheets listed in program.json: one batchGet request per spreadsheet.
-import { SOURCES, type DatasetId } from '../src/config/program.js';
+import { SOURCES, type DatasetId, type Source } from '../src/config/program.js';
 import { parseValues, type Row } from '../src/lib/rows.js';
 import type { SheetsPayload } from '../src/data/types.js';
 
@@ -20,11 +20,11 @@ export class SheetReadError extends Error {
 /** Env vars pasted in one line carry literal "\n" text; the signer needs real line breaks. */
 export const normalizeKey = (raw: string): string => raw.replace(/\\n/g, '\n');
 
-interface Deps { getToken: () => Promise<string>; fetch: typeof fetch; now?: () => Date }
+interface Deps { getToken: () => Promise<string>; fetch: typeof fetch; now?: () => Date; sources?: Source[] }
 
-export async function readSheets({ getToken, fetch, now = () => new Date() }: Deps): Promise<SheetsPayload> {
+export async function readSheets({ getToken, fetch, now = () => new Date(), sources = SOURCES }: Deps): Promise<SheetsPayload> {
   const token = await getToken();
-  const parts = await Promise.all(SOURCES.map(async (source) => {
+  const parts = await Promise.all(sources.map(async (source) => {
     const entries = Object.entries(source.tabs) as [DatasetId, string][];
     const url = new URL(`https://sheets.googleapis.com/v4/spreadsheets/${source.spreadsheetId}/values:batchGet`);
     for (const [, tab] of entries) url.searchParams.append('ranges', tab);

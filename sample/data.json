@@ -1,0 +1,57 @@
+{
+  "note": "Fictional sample data for Project Lighthouse. Same shape the Google Sheets API returns: first row is the column names.",
+  "datasets": {
+    "metric_monthly": [
+      ["month", "value", "target"],
+      ["Mar", "12", "70"], ["Apr", "18", "70"], ["May", "23", "70"], ["Jun", "31", "70"],
+      ["Jul", "38", "70"], ["Aug", "44", "70"], ["Sep", "49", "70"], ["Oct", "55", "70"]
+    ],
+    "workstreams": [
+      ["workstream", "owner", "status", "pct_complete"],
+      ["Billing engine", "Priya N.", "On track", "70"],
+      ["Customer migration", "Sam R.", "At risk", "45"],
+      ["Data and reporting", "Lee K.", "On track", "60"],
+      ["Support readiness", "Ana M.", "Not started", "0"]
+    ],
+    "health_items": [
+      ["item", "owner", "value", "unit", "target", "direction", "amber_band"],
+      ["Migration success rate", "Sam R.", "99.2", "%", "99", "higher", "0.5"],
+      ["Invoice accuracy", "Priya N.", "99.6", "%", "99.8", "higher", "0.3"],
+      ["Time to recover", "Lee K.", "52", "min", "30", "lower", "10"],
+      ["Support tickets per 1,000 customers", "Ana M.", "3.1", "", "4", "lower", "1"],
+      ["Customer satisfaction", "Ana M.", "", "%", "85", "higher", "3"]
+    ],
+    "milestones": [
+      ["milestone", "date", "owner", "status"],
+      ["New billing engine in production", "Apr 2026", "Priya N.", "Done"],
+      ["First 10% of customers moved", "Jun 2026", "Sam R.", "Done"],
+      ["Reporting moved to new data store", "Sep 2026", "Lee K.", "On track"],
+      ["Half of customers moved", "Nov 2026", "Sam R.", "At risk"],
+      ["Support team trained", "Dec 2026", "Ana M.", "Not started"],
+      ["Old platform switched off", "Mar 2027", "Priya N.", "Not started"]
+    ],
+    "risks": [
+      ["rank", "risk", "likelihood", "impact", "mitigation", "owner", "status", "top3"],
+      ["1", "Large customers ask to delay their move", "High", "High", "Offer test runs on a copy of their account", "Sam R.", "Open", "yes"],
+      ["2", "Invoice totals differ between old and new platform", "Medium", "High", "Compare every invoice for two cycles before cutover", "Priya N.", "Open", "yes"],
+      ["3", "Recovery after failures takes too long", "Medium", "Medium", "Practice recovery drills every two weeks", "Lee K.", "Open", "yes"],
+      ["4", "Payment vendor contract renews before switch-off", "Low", "Medium", "Negotiate a short renewal", "Ana M.", "Watch", "no"],
+      ["5", "Support team not ready at launch", "Medium", "Medium", "Train in two waves", "Ana M.", "Open", "no"],
+      ["6", "Reporting gaps during the move", "Low", "Low", "Run old and new reports side by side", "Lee K.", "Closed", "no"]
+    ],
+    "vendors": [
+      ["vendor", "owner", "service", "renewal", "status", "flagged"],
+      ["Example Payments Co.", "Ana M.", "Card processing", "Jan 2027", "At risk", "yes"],
+      ["Sample Tax Data Inc.", "Priya N.", "Sales tax rates", "Jun 2027", "On track", "no"],
+      ["Demo Mail Ltd.", "Lee K.", "Invoice emails", "Sep 2027", "On track", "no"]
+    ],
+    "cutover": [
+      ["cohort", "customers", "owner", "stage"],
+      ["Pilot customers", "120", "Sam R.", "Done"],
+      ["Small business, wave 1", "2400", "Sam R.", "Done"],
+      ["Small business, wave 2", "3100", "Sam R.", "In progress"],
+      ["Mid-size", "900", "Lee K.", "In progress"],
+      ["Enterprise", "150", "Priya N.", "Not started"]
+    ]
+  }
+}
