@@ -46,7 +46,9 @@ npm install
 npm run dev
 ```
 
-Checks: `npm test`, `npm run typecheck`, `npm run lint`, `npm run build`.
+To preview a program's layout from its `sample/data.json` without a Google key: `SAMPLE_DATA=1 npm run dev`.
+
+Checks: `npm test`, `npm run typecheck`, `npm run lint`, `npm run build`. The build checks `program.json` first and stops with every problem listed.
 
 ## Connect real sheets
 

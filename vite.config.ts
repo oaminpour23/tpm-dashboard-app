@@ -3,6 +3,7 @@ import { defineConfig, loadEnv, type Plugin } from 'vite'
 
 // In `npm run dev`, serve GET /api/sheets with the same handler Vercel runs,
 // reading the Google settings from the git-ignored .env.local.
+// `SAMPLE_DATA=1 npm run dev` serves sample/data.json instead, to preview a program's layout with no key.
 function devApi(): Plugin {
   return {
     name: 'dev-api-sheets',
@@ -11,6 +12,13 @@ function devApi(): Plugin {
       Object.assign(process.env, loadEnv(server.config.mode, process.cwd(), 'GOOGLE_'))
       server.middlewares.use('/api/sheets', async (req, res) => {
         try {
+          if (process.env.SAMPLE_DATA === '1') {
+            const { samplePayload } = await server.ssrLoadModule('/src/data/sample.ts')
+            res.setHeader('Cache-Control', 'no-store')
+            res.setHeader('Content-Type', 'application/json')
+            res.end(JSON.stringify(samplePayload()))
+            return
+          }
           const { GET } = await server.ssrLoadModule('/api/sheets.ts')
           const response: Response = await GET(new Request(`http://localhost${req.originalUrl ?? '/api/sheets'}`))
           res.statusCode = response.status
