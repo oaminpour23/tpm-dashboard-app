@@ -4,6 +4,8 @@ A live program dashboard for technical programs, set up by one file. Each progra
 
 The sample program in this repo, **Project Lighthouse (sample)**, is fictional. Its data lives in `sample/data.json`, so the app runs with no Google account at all.
 
+![The Program Home tab for the fictional sample program, Project Lighthouse: the headline metric against its target, overall status, and four workstreams](docs/screenshot.jpg)
+
 ## What every dashboard shows
 
 | Tab | What it shows | Sheet it reads |
